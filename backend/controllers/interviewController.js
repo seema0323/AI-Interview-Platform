@@ -1,8 +1,19 @@
 
+import dotenv from "dotenv";
+dotenv.config();
 import candidates from "../data/candidates.json" with { type: "json" };
 import curriculum from "../data/curriculum.json" with { type: "json" };
 import { v4 as uuidv4 } from "uuid";
+import OpenAI from "openai";
+import questions from "../data/questions.json" with { type: "json" };
 
+const client = new OpenAI({
+  apiKey: process.env.GROQ_API_KEY,
+  baseURL: "https://api.groq.com/openai/v1",
+});
+
+// Start Interview
+// Start Interview
 export const startInterview = (req, res) => {
   const { candidateId } = req.body;
 
@@ -19,21 +30,53 @@ export const startInterview = (req, res) => {
 
   const sessionId = uuidv4();
 
-  const firstDay = curriculum.days[0];
+  // Find a weak topic:
+  // 1. Failed mission
+  // 2. Or mission requiring more than 2 attempts
+  const weakMission = candidate.missions.find(
+    (mission) =>
+      mission.passed === false ||
+      (mission.attempts && mission.attempts > 2)
+  );
+
+  let selectedDay;
+
+  if (weakMission) {
+    selectedDay = curriculum.days.find(
+      (day) => day.day === weakMission.day
+    );
+  }
+
+  // Fallback if no weak mission is found
+  if (!selectedDay) {
+    selectedDay = curriculum.days[0];
+  }
+  const dayQuestions = questions[String(selectedDay.day)];
+
+if (!dayQuestions || dayQuestions.length === 0) {
+  return res.status(500).json({
+    success: false,
+    message: "No questions available for this topic.",
+  });
+}
+
+const randomQuestion =
+  dayQuestions[Math.floor(Math.random() * dayQuestions.length)];
 
   res.status(200).json({
     success: true,
     sessionId,
     candidate: candidate.member,
     interview: {
-      day: firstDay.day,
-      title: firstDay.title,
-      question: `Explain ${firstDay.title}.`,
+      day: selectedDay.day,
+      title: selectedDay.title,
+      question: randomQuestion,
     },
   });
 };
 
-export const submitAnswer = (req, res) => {
+// AI Answer Evaluation
+export const submitAnswer = async (req, res) => {
   const {
     sessionId,
     candidateId,
@@ -44,25 +87,84 @@ export const submitAnswer = (req, res) => {
   if (!sessionId || !candidateId || !question || !answer) {
     return res.status(400).json({
       success: false,
-      message: "Session ID, candidate ID, question and answer are required.",
+      message:
+        "Session ID, candidate ID, question and answer are required.",
     });
   }
 
-  // Temporary evaluation.
-  // We will replace this with actual AI evaluation later.
-  const score = answer.trim().length >= 50 ? 8 : 5;
+  try {
+    const completion = await client.chat.completions.create({
+      model: "llama-3.3-70b-versatile",
+      temperature: 0.2,
 
-  const feedback =
-    score === 8
-      ? "Good answer. You provided enough explanation to demonstrate basic understanding."
-      : "Your answer is too short. Try explaining the concept in more detail and include examples.";
+      response_format: {
+        type: "json_object",
+      },
 
-  res.status(200).json({
-    success: true,
-    sessionId,
-    candidateId,
-    score,
-    feedback,
-  });
+      messages: [
+        {
+          role: "system",
+          content: `
+You are an AI technical interviewer.
+
+Evaluate the candidate's answer to the interview question.
+
+Return ONLY valid JSON in exactly this format:
+
+{
+  "score": 0,
+  "feedback": "",
+  "strengths": [],
+  "improvements": []
+}
+
+Score the answer from 0 to 10.
+
+Evaluate the answer based on:
+
+1. Technical correctness
+2. Understanding of the concept
+3. Completeness
+4. Clarity
+5. Practical knowledge
+
+Do not give a high score simply because the answer is long.
+          `,
+        },
+
+        {
+          role: "user",
+          content: `
+Interview Question:
+${question}
+
+Candidate Answer:
+${answer}
+          `,
+        },
+      ],
+    });
+
+    const result = JSON.parse(
+      completion.choices[0].message.content
+    );
+
+    res.status(200).json({
+      success: true,
+      sessionId,
+      candidateId,
+      score: result.score,
+      feedback: result.feedback,
+      strengths: result.strengths,
+      improvements: result.improvements,
+    });
+
+  } catch (error) {
+    console.error("AI evaluation error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to evaluate answer with AI.",
+    });
+  }
 };
-
