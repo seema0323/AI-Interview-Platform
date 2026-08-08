@@ -1,9 +1,18 @@
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./Interview.css";
 import "../App.css";
 
 function Interview() {
+  const [candidate, setCandidate] = useState(null);
+
+useEffect(() => {
+  const savedCandidate = localStorage.getItem("candidate");
+
+  if (savedCandidate) {
+    setCandidate(JSON.parse(savedCandidate));
+  }
+}, []);
+
   const [interview, setInterview] = useState(null);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answer, setAnswer] = useState("");
@@ -28,9 +37,9 @@ function Interview() {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({
-            candidateId: "CAND-016",
-          }),
+       body: JSON.stringify({
+  candidateId: "CAND-016",
+}),
         }
       );
 
@@ -212,13 +221,13 @@ function Interview() {
                   CANDIDATE
                 </p>
 
-                <h2>
-                  {interview.candidate.name}
-                </h2>
+         <h2>
+  {candidate?.name || interview.candidate.name}
+</h2>
 
-                <p>
-                  {interview.candidate.jobRole}
-                </p>
+<p>
+  {candidate?.jobRole || interview.candidate.jobRole}
+</p>
               </div>
 
               <div className="day-badge">
