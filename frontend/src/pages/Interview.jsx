@@ -5,27 +5,22 @@ import "../App.css";
 
 function Interview() {
   const [interview, setInterview] = useState(null);
+  const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answer, setAnswer] = useState("");
+  const [answers, setAnswers] = useState([]);
   const [feedback, setFeedback] = useState(null);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  // Start interview
   const startInterview = async () => {
     setLoading(true);
     setFeedback(null);
+    setAnswer("");
+    setAnswers([]);
+    setCurrentQuestion(0);
 
     try {
-      // Get logged-in candidate from localStorage
-      const savedCandidate = localStorage.getItem("candidate");
-
-      if (!savedCandidate) {
-        alert("Please login first.");
-        setLoading(false);
-        return;
-      }
-
-      const candidate = JSON.parse(savedCandidate);
-
       const response = await fetch(
         "http://localhost:5000/api/interview",
         {
@@ -35,9 +30,6 @@ function Interview() {
           },
           body: JSON.stringify({
             candidateId: "CAND-016",
-            userName: candidate.name,
-            userEmail: candidate.email,
-            userRole: candidate.jobRole,
           }),
         }
       );
@@ -50,14 +42,6 @@ function Interview() {
         );
       }
 
-      // Replace backend's Isabella with logged-in user
-      data.candidate = {
-        ...data.candidate,
-        name: candidate.name,
-        email: candidate.email,
-        jobRole: candidate.jobRole,
-      };
-
       setInterview(data);
     } catch (error) {
       console.error(error);
@@ -67,12 +51,37 @@ function Interview() {
     }
   };
 
-  const submitAnswer = async () => {
+  // Move to next question
+  const nextQuestion = () => {
     if (!answer.trim()) {
       alert("Please enter your answer.");
       return;
     }
 
+    const updatedAnswers = [...answers];
+
+    updatedAnswers[currentQuestion] = answer;
+
+    setAnswers(updatedAnswers);
+    setAnswer("");
+
+    if (currentQuestion < 4) {
+      setCurrentQuestion(currentQuestion + 1);
+    }
+  };
+
+  // Submit all 5 answers
+  const finishInterview = async () => {
+    if (!answer.trim()) {
+      alert("Please enter your answer.");
+      return;
+    }
+
+    const finalAnswers = [...answers];
+
+    finalAnswers[currentQuestion] = answer;
+
+    setAnswers(finalAnswers);
     setSubmitting(true);
 
     try {
@@ -85,12 +94,9 @@ function Interview() {
           },
           body: JSON.stringify({
             sessionId: interview.sessionId,
-
-            // Keep backend-compatible ID
-            candidateId: "CAND-016",
-
-            question: interview.interview.question,
-            answer: answer,
+            candidateId: interview.candidate.id,
+            questions: interview.interview.questions,
+            answers: finalAnswers,
           }),
         }
       );
@@ -99,7 +105,7 @@ function Interview() {
 
       if (!response.ok) {
         throw new Error(
-          data.message || "Failed to submit answer"
+          data.message || "Failed to evaluate interview"
         );
       }
 
@@ -123,14 +129,14 @@ function Interview() {
 
         <div className="status">
           <span className="status-dot"></span>
-          AI Interview Active
+          AI Interview
         </div>
       </header>
 
       <main className="interview-container">
 
-        {!interview ? (
-          /* Start Screen */
+        {/* ================= START SCREEN ================= */}
+        {!interview && !feedback && (
           <section className="start-card">
 
             <div className="ai-icon">✦</div>
@@ -146,34 +152,38 @@ function Interview() {
             </h1>
 
             <p className="start-description">
-              Take a personalized technical interview powered by AI.
-              Your answers will be evaluated for correctness, clarity,
-              completeness, and practical knowledge.
+              Take a personalized 5-question technical interview
+              powered by AI. Your answers will be evaluated for
+              correctness, clarity, completeness, and practical
+              knowledge.
             </p>
 
             <div className="feature-row">
 
               <div className="feature">
                 <span>🧠</span>
+
                 <div>
                   <strong>AI Evaluation</strong>
-                  <small>Instant feedback</small>
+                  <small>Detailed feedback</small>
                 </div>
               </div>
 
               <div className="feature">
                 <span>🎯</span>
+
                 <div>
-                  <strong>Personalized</strong>
-                  <small>Based on your skills</small>
+                  <strong>5 Questions</strong>
+                  <small>Personalized interview</small>
                 </div>
               </div>
 
               <div className="feature">
                 <span>⚡</span>
+
                 <div>
-                  <strong>Real-time</strong>
-                  <small>Fast evaluation</small>
+                  <strong>Instant Review</strong>
+                  <small>AI generated results</small>
                 </div>
               </div>
 
@@ -190,11 +200,11 @@ function Interview() {
             </button>
 
           </section>
-        ) : (
+        )}
 
-          /* Interview Screen */
+        {/* ================= INTERVIEW ================= */}
+        {interview && !feedback && (
           <>
-
             <div className="candidate-bar">
 
               <div>
@@ -220,6 +230,28 @@ function Interview() {
 
             <section className="question-card">
 
+              {/* Question progress */}
+              <div className="question-progress">
+
+                <span>
+                  QUESTION {currentQuestion + 1} OF 5
+                </span>
+
+                <div className="progress-track">
+
+                  <div
+                    className="progress-fill"
+                    style={{
+                      width: `${
+                        ((currentQuestion + 1) / 5) * 100
+                      }%`,
+                    }}
+                  ></div>
+
+                </div>
+
+              </div>
+
               <div className="question-label">
                 TECHNICAL QUESTION
               </div>
@@ -228,14 +260,24 @@ function Interview() {
                 {interview.interview.title}
               </h1>
 
+              {/* Current question */}
               <div className="question-box">
-                <span className="quote">“</span>
+
+                <span className="quote">
+                  “
+                </span>
 
                 <p>
-                  {interview.interview.question}
+                  {
+                    interview.interview.questions[
+                      currentQuestion
+                    ]
+                  }
                 </p>
+
               </div>
 
+              {/* Answer */}
               <label className="answer-label">
                 YOUR ANSWER
               </label>
@@ -255,93 +297,141 @@ function Interview() {
                   {answer.length} characters
                 </span>
 
-                <button
-                  className="primary-btn"
-                  onClick={submitAnswer}
-                  disabled={submitting}
-                >
-                  {submitting
-                    ? "Evaluating..."
-                    : "Submit Answer →"}
-                </button>
+                {/* Questions 1-4 */}
+                {currentQuestion < 4 ? (
+
+                  <button
+                    className="primary-btn"
+                    onClick={nextQuestion}
+                  >
+                    Next Question →
+                  </button>
+
+                ) : (
+
+                  /* Question 5 */
+                  <button
+                    className="primary-btn"
+                    onClick={finishInterview}
+                    disabled={submitting}
+                  >
+                    {submitting
+                      ? "Evaluating..."
+                      : "Finish Interview →"}
+                  </button>
+
+                )}
 
               </div>
 
             </section>
-
-            {feedback && (
-              <section className="feedback-card">
-
-                <div className="feedback-header">
-
-                  <div>
-                    <p className="eyebrow">
-                      AI EVALUATION
-                    </p>
-
-                    <h2>
-                      Interview Feedback
-                    </h2>
-                  </div>
-
-                  <div className="score">
-                    <strong>
-                      {feedback.score}
-                    </strong>
-
-                    <span>/10</span>
-                  </div>
-
-                </div>
-
-                <div className="feedback-content">
-
-                  <div>
-                    <h3>💬 Feedback</h3>
-
-                    <p>
-                      {feedback.feedback}
-                    </p>
-                  </div>
-
-                  {feedback.strengths?.length > 0 && (
-                    <div>
-                      <h3>✓ Strengths</h3>
-
-                      <ul>
-                        {feedback.strengths.map(
-                          (item, index) => (
-                            <li key={index}>
-                              {item}
-                            </li>
-                          )
-                        )}
-                      </ul>
-                    </div>
-                  )}
-
-                  {feedback.improvements?.length > 0 && (
-                    <div>
-                      <h3>↗ Improvements</h3>
-
-                      <ul>
-                        {feedback.improvements.map(
-                          (item, index) => (
-                            <li key={index}>
-                              {item}
-                            </li>
-                          )
-                        )}
-                      </ul>
-                    </div>
-                  )}
-
-                </div>
-
-              </section>
-            )}
-
           </>
+        )}
+
+        {/* ================= FINAL FEEDBACK ================= */}
+        {feedback && (
+          <section className="feedback-card">
+
+            <div className="feedback-header">
+
+              <div>
+                <p className="eyebrow">
+                  INTERVIEW COMPLETE
+                </p>
+
+                <h2>
+                  AI Interview Review
+                </h2>
+              </div>
+
+              <div className="score">
+
+                <strong>
+                  {feedback.score}
+                </strong>
+
+                <span>
+                  /10
+                </span>
+
+              </div>
+
+            </div>
+
+            <div className="feedback-content">
+
+              {/* Overall feedback */}
+              <div>
+
+                <h3>
+                  💬 Overall Feedback
+                </h3>
+
+                <p>
+                  {feedback.feedback}
+                </p>
+
+              </div>
+
+              {/* Strengths */}
+              {feedback.strengths?.length > 0 && (
+                <div>
+
+                  <h3>
+                    ✓ Strengths
+                  </h3>
+
+                  <ul>
+                    {feedback.strengths.map(
+                      (item, index) => (
+                        <li key={index}>
+                          {item}
+                        </li>
+                      )
+                    )}
+                  </ul>
+
+                </div>
+              )}
+
+              {/* Improvements */}
+              {feedback.improvements?.length > 0 && (
+                <div>
+
+                  <h3>
+                    ↗ Improvements
+                  </h3>
+
+                  <ul>
+                    {feedback.improvements.map(
+                      (item, index) => (
+                        <li key={index}>
+                          {item}
+                        </li>
+                      )
+                    )}
+                  </ul>
+
+                </div>
+              )}
+
+            </div>
+
+            {/* Start another interview */}
+            <button
+              className="primary-btn"
+              onClick={() => {
+                setInterview(null);
+                setFeedback(null);
+                setAnswers([]);
+                setAnswer("");
+                setCurrentQuestion(0);
+              }}
+            >
+              Start Another Interview
+            </button>
+
+          </section>
         )}
 
       </main>
@@ -350,8 +440,6 @@ function Interview() {
 }
 
 export default Interview;
-
-
 
 
 
