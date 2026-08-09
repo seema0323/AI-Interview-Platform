@@ -30,13 +30,13 @@ useEffect(() => {
     setCurrentQuestion(0);
 
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/interview",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+const response = await fetch(
+  `${import.meta.env.VITE_API_URL}/api/interview`,
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
        body: JSON.stringify({
   candidateId: "CAND-016",
 }),
@@ -94,21 +94,21 @@ useEffect(() => {
     setSubmitting(true);
 
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/interview/answer",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            sessionId: interview.sessionId,
-            candidateId: interview.candidate.id,
-            questions: interview.interview.questions,
-            answers: finalAnswers,
-          }),
-        }
-      );
+const response = await fetch(
+  `${import.meta.env.VITE_API_URL}/api/interview/answer`,
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      sessionId: interview.sessionId,
+      candidateId: interview.candidate.id,
+      questions: interview.interview.questions,
+      answers: finalAnswers,
+    }),
+  }
+);
 
       const data = await response.json();
 
