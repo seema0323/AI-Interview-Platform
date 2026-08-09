@@ -1,12 +1,14 @@
 import express from "express";
-import { startInterview } from "../controllers/interviewController.js";
+import {
+  startInterview,
+  submitAnswer,
+  getResult,
+} from "../controllers/interviewController.js";
 
 const router = express.Router();
 
-router.get("/", (req, res) => {
-  res.send("Interview API Working");
-});
-
-router.post("/", startInterview);
+router.post("/start", startInterview);
+router.post("/answer", submitAnswer);
+router.get("/result/:sessionId", getResult);
 
 export default router;
