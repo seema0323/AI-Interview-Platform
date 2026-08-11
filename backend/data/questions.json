@@ -1,0 +1,30 @@
+{
+  "1": [
+    "What is VS Code and why is it commonly used for Python development?",
+    "How would you set up a Python virtual environment in VS Code?",
+    "What is the purpose of a Python virtual environment?",
+    "How do you install and manage Python dependencies in a VS Code project?",
+    "How would you configure VS Code for debugging a Python application?"
+  ],
+  "7": [
+    "What are embeddings and why are they useful in AI applications?",
+    "How are text embeddings generated and used for semantic search?",
+    "What is the difference between traditional keyword search and embedding-based search?",
+    "How would you use embeddings in a real-world RAG application?",
+    "What factors would you consider when choosing an embedding model for a RAG application?"
+  ],
+  "8": [
+    "What is a vector database and why is it useful for AI applications?",
+    "How does a vector database perform similarity search?",
+    "What is the difference between a traditional database and a vector database?",
+    "How would you choose a vector database for a RAG application?",
+    "What are some important considerations when storing and searching embeddings in a vector database?"
+  ],
+  "12": [
+    "What is zero-shot prompting?",
+    "What is few-shot prompting and when would you use it?",
+    "How would you design a production-ready system prompt?",
+    "How would you evaluate two different prompts?",
+    "What techniques can you use to improve the reliability and consistency of an AI prompt?"
+  ]
+}

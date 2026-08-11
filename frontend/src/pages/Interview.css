@@ -1,0 +1,191 @@
+body {
+  margin: 0;
+}
+
+.interview-page {
+  min-height: 100vh;
+  padding: 40px 20px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-family: Arial, sans-serif;
+}
+
+.interview-container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.interview-header {
+  margin-bottom: 30px;
+}
+
+.interview-header h1 {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.interview-header p {
+  color: #94a3b8;
+}
+
+.interview-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 18px;
+  padding: 30px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+}
+
+.candidate-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 25px;
+  border-bottom: 1px solid #334155;
+  margin-bottom: 25px;
+}
+
+.candidate-name {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.candidate-role {
+  color: #94a3b8;
+  margin-top: 5px;
+}
+
+.day-badge {
+  background: #312e81;
+  color: #c7d2fe;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.topic {
+  color: #a5b4fc;
+  font-size: 15px;
+  margin-bottom: 10px;
+}
+
+.question {
+  font-size: 25px;
+  line-height: 1.5;
+  margin: 0 0 25px;
+}
+
+.answer-box {
+  width: 100%;
+  min-height: 180px;
+  resize: vertical;
+  box-sizing: border-box;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: white;
+  font-size: 16px;
+  line-height: 1.6;
+  outline: none;
+}
+
+.answer-box:focus {
+  border-color: #818cf8;
+  box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.15);
+}
+
+.submit-button {
+  margin-top: 18px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 10px;
+  background: #6366f1;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.submit-button:hover {
+  background: #4f46e5;
+  transform: translateY(-1px);
+}
+
+.submit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.start-button {
+  padding: 14px 28px;
+  border: none;
+  border-radius: 10px;
+  background: #6366f1;
+  color: white;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.start-button:hover {
+  background: #4f46e5;
+}
+
+.feedback-card {
+  margin-top: 25px;
+  padding: 22px;
+  border-radius: 14px;
+  background: #172033;
+  border: 1px solid #334155;
+}
+
+.score {
+  font-size: 30px;
+  font-weight: 700;
+  color: #a5b4fc;
+}
+
+.feedback-title {
+  margin-top: 20px;
+  margin-bottom: 8px;
+}
+
+.feedback-text {
+  color: #cbd5e1;
+  line-height: 1.6;
+}
+
+.feedback-list {
+  color: #cbd5e1;
+  line-height: 1.8;
+}
+
+.session {
+  margin-top: 20px;
+  color: #64748b;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+@media (max-width: 600px) {
+  .interview-page {
+    padding: 25px 15px;
+  }
+
+  .interview-card {
+    padding: 20px;
+  }
+
+  .candidate-info {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .question {
+    font-size: 21px;
+  }
+}
