@@ -1,0 +1,181 @@
+.profile-page {
+  min-height: calc(100vh - 72px);
+  background: #0f172a;
+  padding: 50px 20px;
+  color: #f8fafc;
+}
+
+.profile-container {
+  max-width: 1050px;
+  margin: auto;
+}
+
+.profile-top {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 30px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 20px;
+  margin-bottom: 22px;
+}
+
+.profile-avatar {
+  width: 85px;
+  height: 85px;
+  border-radius: 50%;
+  background: #6366f1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.profile-top h1 {
+  margin-bottom: 5px;
+}
+
+.profile-top p {
+  color: #94a3b8;
+  margin-bottom: 8px;
+}
+
+.profile-status {
+  color: #4ade80;
+  font-size: 13px;
+}
+
+.edit-profile-btn {
+  margin-left: auto;
+  padding: 11px 18px;
+  border: 1px solid #475569;
+  border-radius: 9px;
+  background: #0f172a;
+  color: white;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+.profile-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 18px;
+  padding: 25px;
+}
+
+.profile-card h2 {
+  margin-bottom: 25px;
+  font-size: 20px;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 15px 0;
+  border-bottom: 1px solid #334155;
+}
+
+.info-row:last-child {
+  border-bottom: none;
+}
+
+.info-row span {
+  color: #94a3b8;
+}
+
+.performance-score {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.performance-score strong {
+  font-size: 55px;
+  color: #818cf8;
+}
+
+.performance-score span {
+  color: #94a3b8;
+}
+
+.performance-label {
+  color: #94a3b8;
+}
+
+.profile-progress {
+  height: 9px;
+  background: #334155;
+  border-radius: 10px;
+  margin: 22px 0;
+  overflow: hidden;
+}
+
+.profile-progress div {
+  width: 80%;
+  height: 100%;
+  background: #6366f1;
+}
+
+.performance-message {
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+.activity-card {
+  margin-top: 22px;
+}
+
+.activity {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 17px 0;
+  border-bottom: 1px solid #334155;
+}
+
+.activity:last-child {
+  border-bottom: none;
+}
+
+.activity-icon {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: #14532d;
+  color: #4ade80;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.activity p {
+  color: #94a3b8;
+  margin-top: 4px;
+  font-size: 14px;
+}
+
+.activity > span {
+  margin-left: auto;
+  color: #64748b;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-top {
+    flex-wrap: wrap;
+  }
+
+  .edit-profile-btn {
+    margin-left: 0;
+  }
+}

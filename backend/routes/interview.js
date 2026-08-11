@@ -1,5 +1,9 @@
+
 import express from "express";
-import { startInterview } from "../controllers/interviewController.js";
+import {
+  startInterview,
+  submitAnswer,
+} from "../controllers/interviewController.js";
 
 const router = express.Router();
 
@@ -9,4 +13,7 @@ router.get("/", (req, res) => {
 
 router.post("/", startInterview);
 
+router.post("/answer", submitAnswer);
+
 export default router;
+
